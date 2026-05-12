@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: theme('colors.ink.100');
+    color: theme('colors.ink.950');
+  }
+}
+
+@layer components {
+  .b-card {
+    @apply rounded-2xl border border-ink-800 bg-ink-900/60 backdrop-blur-sm;
+  }
+  .b-h1 {
+    @apply text-3xl font-semibold tracking-tight text-ink-50;
+  }
+  .b-h2 {
+    @apply text-xl font-semibold tracking-tight text-ink-50;
+  }
+  .b-h3 {
+    @apply text-base font-medium text-ink-100;
+  }
+  .b-label {
+    @apply text-[11px] uppercase tracking-[0.14em] text-ink-400;
+  }
+  .b-input {
+    @apply w-full rounded-xl border border-ink-800 bg-ink-950 px-3 py-2 text-sm text-ink-100
+           placeholder:text-ink-500 focus:border-ink-300 focus:outline-none transition-colors;
+  }
+  .b-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium
+           transition-colors disabled:cursor-not-allowed disabled:opacity-40 select-none;
+  }
+  .b-btn-primary {
+    @apply b-btn bg-ink-50 text-ink-950 hover:bg-ink-100;
+  }
+  .b-btn-ghost {
+    @apply b-btn border border-ink-800 text-ink-100 hover:bg-ink-900;
+  }
+  .b-btn-danger {
+    @apply b-btn bg-danger text-ink-950 hover:brightness-110;
+  }
+  .b-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px]
+           uppercase tracking-[0.12em];
+  }
+  .b-chip-muted {
+    @apply b-chip border border-ink-800 text-ink-300;
+  }
+  .b-chip-blocked {
+    @apply b-chip border border-danger/40 text-danger;
+  }
+  .b-chip-limited {
+    @apply b-chip border border-ink-300/40 text-ink-100;
+  }
+  .b-grid-bg {
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        rgba(255, 255, 255, 0.04) 1px,
+        transparent 0
+      );
+    background-size: 22px 22px;
+  }
+}

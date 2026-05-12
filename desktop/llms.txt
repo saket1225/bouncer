@@ -1,0 +1,48 @@
+# Bouncer (desktop) — agent onboarding
+
+What this is: a Tauri 2 macOS app that blocks distracting apps (the desktop sibling of the Bouncer Chrome extension). Same friction-first model: 7-step gate, daily limits, expire on budget spent.
+
+## Architecture in one paragraph
+
+A Rust core polls NSWorkspace.frontmostApplication every 250ms. When the active app matches a blocked rule, the engine either starts a time-tracking session (if the user has a per-PID grant) or pops a fullscreen overlay window on top of the app. The overlay is a React webview at NSScreenSaverWindowLevel, can-join-all-spaces, full-screen-auxiliary. Cancel = NSRunningApplication.terminate. Grant = record PID in the grants map, dismiss overlay. State persists to ~/Library/Application Support/Bouncer/data.json. UI subscribes via Tauri event `bouncer://state`.
+
+## User flows
+
+- **Add app**: dashboard → Apps tab → Add → installed apps list (icons + names) → click adds with default `limited` mode, 20 min.
+- **Activate a blocked app**: NSWorkspace fires → engine matches rule → if no PID grant → pops overlay with `ConfirmationFlow` (7 steps).
+- **Time runs out**: engine `flush_elapsed` increments usage; if usage >= limit, `expire()` terminates app and clears grants.
+- **Warning**: every `warningIntervalPercent` step (default 10%), if usage crossed threshold, engine shows `WarningView`. ≥90% becomes "final" tier.
+- **Daily reset**: tokio task scheduled for next `resetTimeMinutes` after midnight. Clears grants; usage rolls over by virtue of dateKey changing.
+
+## Important files
+
+- `src-tauri/src/engine.rs` — state machine, polling, flush, expire, warnings. Owns the active session.
+- `src-tauri/src/commands.rs` — every #[tauri::command] handler. Tray setup is `install_tray`.
+- `src-tauri/src/macos/workspace.rs` — `frontmost()` via NSWorkspace. Polling-based on purpose (simpler than notification observer).
+- `src-tauri/src/macos/window.rs` — NSWindow level + collectionBehavior FFI. Called right after overlay window creation.
+- `src/shared/copy.ts` — every user-facing string. The 7-step gate is built by `buildSteps(appName)`.
+- `src/shared/types.ts` — TS mirror of Rust types. Serde uses `rename_all = "camelCase"`.
+- `src/shared/ipc.ts` — every Tauri `invoke` and event listener. Add new commands here too.
+
+## Conventions
+
+- All persisted state goes through `state::read` / `state::write`. `write` auto-saves + emits the change event.
+- All user-facing strings live in `src/shared/copy.ts`. Don't inline them in components.
+- Mono palette only (ink-50..950 + danger). No accent colors.
+- Per-launch (per-PID) grants. Same app reopened = re-gate.
+- The overlay window covers the main screen via NSWindow.setFrame, *not* fullscreen mode — that would push it to its own Space.
+
+## Honest limitations (also in onboarding + README)
+
+- Bouncer can be quit from Activity Monitor. Friction on Quit is the best we get without kernel extensions.
+- Spotlight/Launchpad: app flashes briefly before the overlay arrives.
+- Terminate is graceful — apps with unsaved work may show a save prompt.
+- Web versions (slack.com) need the Chrome extension.
+
+## Adding a feature
+
+1. Add or change `types.rs` and `src/shared/types.ts` together.
+2. Add Tauri command in `commands.rs`, register in `lib.rs::invoke_handler`, mirror in `src/shared/ipc.ts`.
+3. State change? Go through `state::write` so it persists and emits.
+4. UI string? Add to `src/shared/copy.ts`.
+5. Run `cargo check` + `npm run typecheck` before declaring done.

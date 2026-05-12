@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+.vite
+*.tsbuildinfo
+
+# Rust
+**/target
+**/Cargo.lock
+
+# Local data (dev runs)
+**/data.json
+
+# Release staging
+release/
+
+# Editor
+.idea
+.vscode
+*.config.js
+!postcss.config.js

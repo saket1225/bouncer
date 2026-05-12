@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-ink-950 text-paper font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(250, 250, 250, 0.16);
+    color: #ffffff;
+  }
+
+  button {
+    @apply outline-none;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply ring-1 ring-paper/40 ring-offset-0;
+  }
+
+  input,
+  textarea {
+    @apply bg-transparent;
+  }
+}
+
+@layer components {
+  .b-card {
+    @apply bg-ink-900 border border-ink-600 rounded-card shadow-card;
+  }
+
+  .b-divider {
+    @apply h-px w-full bg-ink-600;
+  }
+
+  .b-btn {
+    @apply inline-flex items-center justify-center px-4 h-10 rounded-ctrl text-sm font-medium tracking-tightish transition-colors duration-150;
+  }
+
+  .b-btn-primary {
+    @apply bg-paper text-ink-950 hover:bg-paper/90 active:bg-paper/80;
+  }
+
+  .b-btn-ghost {
+    @apply bg-transparent text-paper hover:bg-ink-800 border border-ink-600;
+  }
+
+  .b-btn-danger {
+    @apply bg-transparent text-danger border border-danger/40 hover:bg-danger/10;
+  }
+
+  .b-input {
+    @apply h-10 px-3 rounded-ctrl border border-ink-600 bg-ink-800/40 text-paper placeholder:text-ink-200 text-sm transition-colors focus:border-paper/40;
+  }
+
+  .b-chip {
+    @apply inline-flex items-center px-2 h-6 rounded-full text-[11px] uppercase tracking-[0.08em] font-medium border;
+  }
+
+  .b-chip-muted {
+    @apply b-chip border-ink-500 text-ink-100;
+  }
+
+  .b-chip-blocked {
+    @apply b-chip border-paper/40 text-paper;
+  }
+
+  .b-chip-limited {
+    @apply b-chip border-ink-300 text-paper;
+  }
+
+  .b-label {
+    @apply text-[11px] uppercase tracking-[0.14em] text-ink-200;
+  }
+
+  .b-h1 {
+    @apply text-4xl md:text-5xl tracking-tighter2 leading-[1.05];
+  }
+
+  .b-h2 {
+    @apply text-2xl tracking-tighter2 leading-tight;
+  }
+
+  .b-h3 {
+    @apply text-base font-medium tracking-tightish;
+  }
+
+  .b-grid-bg {
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}

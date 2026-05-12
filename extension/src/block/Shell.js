@@ -1,0 +1,4 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+export function Shell({ children }) {
+    return (_jsxs("div", { className: "min-h-screen w-full flex flex-col", children: [_jsxs("header", { className: "px-8 py-6 flex items-center justify-between", children: [_jsxs("div", { className: "flex items-center gap-2", children: [_jsx("div", { className: "h-2 w-2 rounded-full bg-paper" }), _jsx("span", { className: "text-sm tracking-tightish font-medium", children: "Bouncer" })] }), _jsx("span", { className: "b-label", children: "A friction-first guard" })] }), _jsx("main", { className: "flex-1 flex items-center justify-center px-6 pb-24", children: _jsx("div", { className: "w-full max-w-xl animate-fade-up", children: children }) }), _jsx("footer", { className: "px-8 py-6 b-label opacity-60", children: "Bouncer can't stop you from disabling it in chrome://extensions. The friction is the point." })] }));
+}

@@ -1,0 +1,70 @@
+# Bouncer — agent guide
+
+This file is a fast onboarding for AI agents working in this repository. Read it before touching code.
+
+## What Bouncer is
+
+A Chrome MV3 extension that blocks specific websites the user has added to a blocked list. Each entry is either:
+
+- **Fully blocked** (no continue button), or
+- **Time limited** (a daily minute budget, 1-60 minutes), gated by a 7-step confirmation flow before each entry and interrupted by interval warnings as usage climbs.
+
+The defining trait is *friction*. Bouncer is not security software; it is a deliberately annoying gate against autopilot browsing. Casual bypasses (`www.`, `m.`, paths, query strings, http vs https, refreshes, new tabs) are all closed off. Disabling the extension in `chrome://extensions` is acknowledged as a real bypass and not pretended otherwise.
+
+## User flows
+
+1. **Add a site** — popup ("Add this site" for the current tab) or dashboard ("Add site" button). The user pastes anything (`youtube.com`, `https://www.youtube.com/watch?v=x`, `m.youtube.com`) and it is normalized to the registrable domain (`youtube.com`).
+2. **Visit a fully blocked site** — `webNavigation.onBeforeNavigate` fires, `decide()` returns redirect, tab is sent to `block.html?type=blocked&domain=…`.
+3. **Visit a time-limited site with time left** — tab is sent to `block.html?type=confirm&domain=…&target=…&tabId=…`. User completes the 7-step `ConfirmationFlow`. On the final step, the service worker writes a per-tab grant and navigates the tab to the original target URL.
+4. **Visit a time-limited site with no time left** — tab is sent to `block.html?type=expired&domain=…`.
+5. **Time accumulates** — only the active focused tab counts. On every alarm tick (15s) and on every focus/visibility change, elapsed time is flushed into `usage[YYYY-MM-DD][domain]`.
+6. **Interval warning** — when `usage / limit` crosses the next configured percentage (default 10%), the SW pushes a `warning:show` message; the content script renders a shadow-DOM modal that pauses the timer. At 90%, the copy switches to "Final warning." "No, get me out" revokes the grant and force-redirects every tab on that domain to the expired page.
+7. **Daily reset** — `chrome.alarms` fires at next local midnight (configurable). Grants clear, warning thresholds reset, usage rolls to a new date key.
+
+## Architecture
+
+- **Service worker (`src/background/service-worker.ts`)** wires every Chrome listener. It owns navigation decisions, grant lifecycle, alarms, and message dispatch.
+- **`blocker.ts`** — pure-ish: `decide(url, tabId) → { action: 'allow' | 'redirect', redirectUrl? }`. Reads from storage, never writes.
+- **`grants.ts`** — per-tab grants in `chrome.storage.local.grants`. A grant is `{ tabId → { domain, grantedAt } }`. Per-tab is intentional: a new tab forces a new confirmation flow.
+- **`timer.ts`** — owns the "active context" `{ tabId, windowId, domain, startedAt }` in storage. `flushElapsed()` increments today's usage, then checks if a warning or expiry should fire. `setActiveFromTab()` only activates tracking if there is a valid grant for a limited site.
+- **`alarms.ts`** — tick alarm (every 15s, fires `flushElapsed`) and daily-reset alarm (clears grants + warnings).
+- **Content script (`src/content/activity.ts`)** — runs at `document_start` on `<all_urls>`. Reports visibility and focus changes to the SW. Receives `warning:show` and renders a shadow-DOM modal so the host page's CSS can't fight it. Posts `warning:dismiss { continue: bool }` back.
+- **Block page (`src/block/*`)** — three views chosen by `?type=` query: `FullyBlocked`, `TimeExpired`, `ConfirmationFlow`. `Shell` is the consistent dark-canvas frame.
+- **Options page (`src/options/*`)** — site CRUD, search, settings. Delete and disable both require friction (typing the domain / 10s cooldown). The right rail shows per-site detail with 7-day usage history.
+- **Popup (`src/popup/Popup.tsx`)** — 360px-wide live view of the current tab's status, with quick-add and dashboard link.
+- **Shared (`src/shared/*`)** — types, storage wrapper, domain normalizer (using `tldts` for eTLD+1), usage helpers (`dateKey`, formatters, increment), all user-facing copy in `copy.ts`, React hooks (`useStorage` subscribes to `chrome.storage.onChanged`).
+
+## Important files
+
+- `src/manifest.ts` — MV3 manifest defined via `@crxjs/vite-plugin`'s `defineManifest`. Permissions: `storage, tabs, webNavigation, alarms, scripting, idle`. Host permissions: `<all_urls>`.
+- `src/shared/types.ts` — single source of truth for all data shapes (`Site`, `Settings`, `Grants`, `ActiveContext`, `Message`).
+- `src/shared/storage.ts` — typed getters/setters around `chrome.storage.local`. Always go through this; never `chrome.storage.local.set` directly outside of `storage.ts`.
+- `src/shared/domain.ts` — `normalize(input)` is THE canonical normalizer. Always use it; never split hostnames by hand.
+- `src/shared/copy.ts` — all user-facing strings. Tone is "playful but premium, strict guard, dry humor." Add new copy here, not inline.
+
+## Conventions
+
+- All persistent state goes through `src/shared/storage.ts`. Never write to `chrome.storage.local` directly outside it.
+- All copy goes through `src/shared/copy.ts`. Match the tone: minimal, slightly playful, never preachy or productivity-guru.
+- Tailwind classes use the project's design tokens (`bg-ink-*`, `text-paper`, `b-card`, `b-btn`, `b-label`, etc.). Don't introduce new colors without going through `tailwind.config.ts`.
+- The accent color is intentionally *none*. Mono only. Friction lives in copy, not chrome.
+- Use existing Tailwind component classes (`b-card`, `b-btn-primary`, etc.) before writing one-off utility soups.
+- React entries (popup/options/block) each get their own `main.tsx` + HTML. Don't merge them.
+- The content script is plain TS, not React. It must work even when injected at `document_start` before the page paints. Render into a shadow DOM host appended to `document.documentElement`.
+
+## Limitations to keep in mind
+
+- Anyone with access to `chrome://extensions` can disable Bouncer in two clicks. Don't add code that pretends this is preventable.
+- Incognito requires manual per-extension opt-in by the user.
+- Other browsers, DNS-level filtering, mobile, VPN-routed lookups — all out of scope.
+- The service worker is killed aggressively in MV3. Anything that needs to outlive an event must be in storage. Gaps of >2 minutes in elapsed time are treated as "SW was asleep" and discarded to avoid bogus accumulation.
+- Single-page apps that change registrable domain via `history.pushState` are rare and unsupported.
+
+## Adding a feature — checklist
+
+1. New persistent state? Add to `StorageShape` in `types.ts`, extend `storage.ts`, set defaults in `DEFAULTS`.
+2. New user-facing string? Add to `copy.ts`; do not inline.
+3. New navigation decision? It belongs in `blocker.ts` (`decide()`), not scattered across listeners.
+4. New message between layers? Add to the `Message` union in `types.ts` and handle it in `service-worker.ts`.
+5. New UI control? Use existing `b-*` Tailwind components. Stay mono.
+6. Verify with the acceptance checklist in `README.md` before declaring done.

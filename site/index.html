@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Bouncer — friction-first blocking</title>
+    <meta
+      name="description"
+      content="Block the websites and apps you keep losing time to. Casual bypass is hard, on purpose. Runs locally on your machine."
+    />
+    <meta property="og:title" content="Bouncer" />
+    <meta
+      property="og:description"
+      content="A friction-first blocker for the websites and apps you keep losing time to."
+    />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Bouncer</div>
+      <a
+        class="topbar-link"
+        href="https://github.com/saket1225/bouncer"
+        target="_blank"
+        rel="noopener"
+        >github &rarr;</a
+      >
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>
+          You said no.<br /><span class="dim">Bouncer remembers.</span>
+        </h1>
+        <p class="lede">
+          Block the websites and apps you keep losing time to. Casual bypass
+          is hard, on purpose. Runs locally on your machine — no accounts, no
+          sync, no telemetry.
+        </p>
+        <div class="cta">
+          <a
+            class="btn primary"
+            href="https://github.com/saket1225/bouncer/releases/latest/download/bouncer-extension.zip"
+          >
+            <span class="kind">Chrome</span>
+            <span class="label">Get the extension</span>
+          </a>
+          <a
+            class="btn primary"
+            href="https://github.com/saket1225/bouncer/releases/latest/download/Bouncer.dmg"
+          >
+            <span class="kind">macOS</span>
+            <span class="label">Get the app</span>
+          </a>
+        </div>
+        <p class="sub">Free. Open source. MIT.</p>
+      </section>
+
+      <section class="rule">
+        <div class="rule-label">— what it does —</div>
+      </section>
+
+      <section class="what">
+        <div class="grid">
+          <div class="card">
+            <div class="card-tag">mode &middot; 1</div>
+            <h3>Fully blocked</h3>
+            <p>
+              Bouncer asks once, you confirm, the site or app shuts. No
+              continue button on the block screen. Walk away.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-tag">mode &middot; 2</div>
+            <h3>Time limited</h3>
+            <p>
+              A daily minute budget you set (1&ndash;60). Spend it, get
+              bounced. Bouncer tracks only while the app or tab is actually
+              focused.
+            </p>
+          </div>
+          <div class="card wide">
+            <div class="card-tag">friction</div>
+            <h3>Seven-step gate</h3>
+            <p>
+              Before opening a limited site or app, Bouncer asks you seven
+              small questions. Step six asks you to type the name. Yes,
+              that&rsquo;s the friction. That&rsquo;s the point. By the time
+              you&rsquo;re through, you actually meant to open it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rule">
+        <div class="rule-label">— install —</div>
+      </section>
+
+      <section class="install">
+        <div class="grid">
+          <div class="card">
+            <div class="card-tag">Chrome extension</div>
+            <ol>
+              <li>
+                Download
+                <a
+                  href="https://github.com/saket1225/bouncer/releases/latest/download/bouncer-extension.zip"
+                  ><code>bouncer-extension.zip</code></a
+                >.
+              </li>
+              <li>Unzip somewhere stable &mdash; it has to stay there.</li>
+              <li>
+                Open <code>chrome://extensions</code> and turn on
+                <strong>Developer mode</strong>.
+              </li>
+              <li>
+                Click <strong>Load unpacked</strong> and pick the unzipped
+                folder.
+              </li>
+            </ol>
+            <p class="hint">
+              Bouncer&rsquo;s icon now sits in your toolbar. Pin it for
+              one-click access.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-tag">macOS app</div>
+            <ol>
+              <li>
+                Download
+                <a
+                  href="https://github.com/saket1225/bouncer/releases/latest/download/Bouncer.dmg"
+                  ><code>Bouncer.dmg</code></a
+                >.
+              </li>
+              <li>
+                Open the DMG and drag <strong>Bouncer.app</strong> to
+                <code>/Applications</code>.
+              </li>
+              <li>
+                First launch: macOS says &ldquo;unidentified developer.&rdquo;
+                Right-click Bouncer &rarr; <strong>Open</strong> &rarr;
+                confirm. Once.
+              </li>
+              <li>In onboarding, keep &ldquo;Launch at login&rdquo; checked.</li>
+            </ol>
+            <p class="hint">
+              Bouncer lives in your menu bar after that. Closing the dashboard
+              doesn&rsquo;t quit it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rule">
+        <div class="rule-label">— honest limitations —</div>
+      </section>
+
+      <section class="limits">
+        <ul>
+          <li>
+            Bouncer can be quit from Activity Monitor, or disabled from
+            <code>chrome://extensions</code>. The point is friction, not
+            lockdown &mdash; Apple dropped kernel-level extensions years ago.
+          </li>
+          <li>
+            The desktop app blocks apps. The extension blocks websites. Use
+            them together for full coverage.
+          </li>
+          <li>
+            When you open a blocked app from Spotlight or Launchpad, it
+            flashes briefly before Bouncer can quit it. Then the gate appears.
+          </li>
+          <li>
+            The macOS build is unsigned. Gatekeeper will yell on first launch.
+            Right-click &rarr; Open is the standard workaround.
+          </li>
+          <li>
+            The macOS app is currently built for Apple Silicon (arm64). An x86
+            build is straightforward but not yet attached to releases.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <span>Open source &middot; MIT</span>
+      <a
+        href="https://github.com/saket1225/bouncer"
+        target="_blank"
+        rel="noopener"
+        >github.com/saket1225/bouncer</a
+      >
+    </footer>
+  </body>
+</html>
